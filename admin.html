@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MARÉ — Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Figtree:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--branco:#ffffff;--verde:#07402f;--grad:linear-gradient(165deg,#07402f 0%,#03241a 48%,#000000 100%);--ink:#0b211a;--mut:#5f7269;--line:#e2eae5;--suave:#eef3f0}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Figtree',system-ui,sans-serif;background:var(--branco);color:var(--ink)}
+header{background:var(--grad);color:#fff;padding:18px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;position:sticky;top:0;z-index:20}
+header .logo{font-family:'Marcellus',serif;letter-spacing:.4em;font-size:22px}
+header small{display:block;letter-spacing:.2em;text-transform:uppercase;font-size:10px;color:rgba(255,255,255,.6);margin-top:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:var(--grad);color:#fff;border:0;padding:13px 24px;border-radius:2px;letter-spacing:.14em;text-transform:uppercase;font-size:12.5px;font-family:inherit;font-weight:600;font-size:14.5px;cursor:pointer}
+.btn.sea{background:var(--grad)}.btn.ghost{background:transparent;border:1.5px solid var(--verde);color:var(--verde)}
+.btn.small{padding:8px 16px;font-size:13px}.btn.danger{background:#b3402e}
+.btn:active{transform:scale(.97)}
+nav.tabs{display:flex;gap:8px;overflow-x:auto;padding:14px 16px;scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs button{flex:none;border:1.5px solid var(--verde);color:var(--verde);background:#fff;border-radius:2px;padding:10px 18px;font-family:inherit;font-weight:600;font-size:14px;cursor:pointer}
+nav.tabs button.on{background:var(--grad);color:#fff;border-color:transparent}
+main{max-width:880px;margin:0 auto;padding:6px 16px 110px}
+.panel{display:none;background:#fff;border:1px solid var(--line);border-radius:2px;padding:24px 20px}
+.panel.on{display:block;animation:up .35s ease}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.panel h2{font-family:'Marcellus',serif;font-size:28px;margin-bottom:6px}
+.panel .sub{color:var(--mut);font-weight:300;margin-bottom:20px}
+.grid{display:grid;gap:16px}
+@media(min-width:700px){.grid.two{grid-template-columns:1fr 1fr}}
+label{font-size:11px;letter-spacing:.2em;text-transform:uppercase;font-weight:600;color:var(--mut);display:block;margin-bottom:6px}
+input,select,textarea{width:100%;border:1.5px solid var(--line);border-radius:2px;padding:12px 14px;font-family:inherit;font-size:16px;background:#fff;color:var(--ink)}
+textarea{resize:vertical;min-height:70px}
+.card{border:1.5px solid var(--line);border-radius:2px;padding:18px;margin-bottom:18px;background:var(--branco)}
+.card h3{font-family:'Marcellus',serif;font-size:21px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.imgfield{display:flex;gap:14px;align-items:center}
+.imgfield img{width:96px;height:76px;object-fit:cover;border-radius:2px;background:var(--suave);flex:none}
+.imgfield .pick{flex:1}
+.imgfield input[type=file]{padding:9px;font-size:13.5px}
+.hint{font-size:12.5px;color:var(--mut);margin-top:5px;font-weight:300}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th{text-align:left;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);padding:10px 8px;border-bottom:2px solid var(--line)}
+td{padding:12px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td select{padding:8px;font-size:14px;width:auto}
+.pill{display:inline-block;padding:4px 12px;border-radius:2px;font-size:12.5px;font-weight:600;background:var(--suave);color:var(--verde)}
+.pill.pend{background:#fde8df;color:#b3402e}.pill.ok{background:#dff0e2;color:#1c6b3a}
+.empty{color:var(--mut);font-weight:300;padding:22px 0;text-align:center}
+.chatbox{display:flex;flex-direction:column;gap:9px;max-height:420px;overflow-y:auto;padding:6px 2px}
+.msg{max-width:84%;padding:10px 14px;border-radius:2px;font-size:15px;line-height:1.45}
+.msg.cliente{background:var(--suave);align-self:flex-start}
+.msg.loja{background:var(--grad);color:#fff;align-self:flex-end}
+.msg small{display:block;opacity:.65;font-size:11px;margin-top:3px}
+.reply{display:flex;gap:10px;margin-top:14px}
+.reply input{flex:1;border-radius:2px}
+.savebar{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:13px 16px;display:flex;gap:10px;justify-content:center;z-index:20}
+.toast{position:fixed;z-index:50;left:50%;bottom:92px;transform:translate(-50%,80px);background:var(--grad);color:#fff;padding:14px 26px;border-radius:2px;transition:transform .4s,opacity .4s;opacity:0;pointer-events:none;max-width:92vw;text-align:center}
+.toast.show{transform:translate(-50%,0);opacity:1}
+.scroll-x{overflow-x:auto}
+</style>
+</head>
+<body>
+<header>
+  <div><span class="logo" id="admLogo">MARÉ</span><small>Admin · o dono manda em tudo</small></div>
+  <a class="btn ghost small" href="index.html" style="color:#fff;border-color:#fff">Ver o site</a>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button data-tab="geral" class="on">Geral e logo</button>
+  <button data-tab="hero">Hero</button>
+  <button data-tab="seccoes">Secções</button>
+  <button data-tab="quartos">Quartos e preços</button>
+  <button data-tab="exp">Experiências</button>
+  <button data-tab="galeria">Galeria</button>
+  <button data-tab="reservas">Reservas</button>
+  <button data-tab="clientes">Clientes</button>
+  <button data-tab="chat">Chat</button>
+  <button data-tab="publicar">Publicar</button>
+</nav>
+
+<main>
+  <!-- GERAL -->
+  <section class="panel on" id="p-geral">
+    <h2>Geral e logo</h2><p class="sub">Nome, logo, WhatsApp e taxa. Imagens sempre por ficheiro do telemóvel/computador.</p>
+    <div class="grid two">
+      <div><label>Nome do lodge</label><input data-path="brand.name"></div>
+      <div><label>Texto do logo</label><input data-path="brand.logoText"></div>
+      <div><label>Frase curta (tagline)</label><input data-path="brand.tagline"></div>
+      <div><label>Local (sem morada inventada)</label><input data-path="brand.local"></div>
+      <div><label>WhatsApp (só número)</label><input data-path="brand.whatsapp" inputmode="tel"></div>
+      <div><label>Taxa de serviço (%)</label><input data-path="brand.taxa" type="number" min="0" max="50"></div>
+    </div>
+    <div style="margin-top:18px"><label>Imagem do logo (opcional — se vazia usa o texto)</label>
+      <div class="imgfield"><img id="logoPrev" alt=""><div class="pick">
+        <input type="file" accept="image/*" data-imgpath="brand.logoImg">
+        <p class="hint">Escolha o ficheiro do logo. <button type="button" class="btn ghost small" id="logoClear">Usar só texto</button></p>
+      </div></div>
+    </div>
+  </section>
+
+  <!-- HERO -->
+  <section class="panel" id="p-hero">
+    <h2>Hero (primeiro ecrã)</h2><p class="sub">Vídeo a ocupar o telemóvel inteiro, só o nome, uma frase curta e o botão.</p>
+    <div class="grid">
+      <div><label>Vídeo do hero (ficheiro)</label><div class="pick"><input type="file" accept="video/*" data-imgpath="hero.video"><p class="hint">Vídeo vertical de alta qualidade, a ocupar o telemóvel inteiro.</p></div></div>
+      <div><label>Imagem do hero (poster)</label><div class="imgfield"><img data-prev="hero.poster" alt=""><div class="pick"><input type="file" accept="image/*" data-imgpath="hero.poster"><p class="hint">Foto vertical funciona melhor no telemóvel.</p></div></div></div>
+      <div class="grid two">
+        <div><label>Nome no hero</label><input data-path="hero.title"></div>
+        <div><label>Frase curta</label><input data-path="hero.sub"></div>
+        <div><label>Texto do botão</label><input data-path="hero.cta"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECÇÕES -->
+  <section class="panel" id="p-seccoes">
+    <h2>Secções</h2><p class="sub">Todos os textos e imagens das secções do site.</p>
+    <div class="card"><h3>Bem-vindo</h3><div class="grid">
+      <div class="grid two">
+        <div><label>Título</label><input data-path="intro.title"></div>
+      </div>
+      <div><label>Texto</label><textarea data-path="intro.text"></textarea></div>
+      <div><label>Imagem principal (ecrã inteiro)</label><div class="imgfield"><img data-prev="intro.img" alt=""><div class="pick"><input type="file" accept="image/*" data-imgpath="intro.img"></div></div></div>
+      <div><label>Imagem secundária</label><div class="imgfield"><img data-prev="intro.img2" alt=""><div class="pick"><input type="file" accept="image/*" data-imgpath="intro.img2"></div></div></div>
+      <div><label>Imagem grande de pausa (entre quartos e experiências)</label><div class="imgfield"><img data-prev="pausa.img" alt=""><div class="pick"><input type="file" accept="image/*" data-imgpath="pausa.img"></div></div></div>
+    </div></div>
+    <div class="card"><h3>Títulos das listas</h3><div class="grid two">
+      <div><label>Quartos — título (ex.: Ficar)</label><input data-path="suitesTitulo.title"></div>
+      <div><label>Experiências — título (ex.: Viver)</label><input data-path="expTitulo.title"></div>
+      <div><label>Galeria — título (ex.: Olhar)</label><input data-path="galeriaTitulo.title"></div>
+    </div></div>
+    <div class="card"><h3>Restaurante</h3><div class="grid">
+      <div class="grid two">
+        <div><label>Título</label><input data-path="restaurante.title"></div>
+      </div>
+      <div><label>Texto</label><textarea data-path="restaurante.text"></textarea></div>
+      <div><label>Vídeo grande (ficheiro)</label><div class="pick"><input type="file" accept="video/*" data-imgpath="restaurante.video"><p class="hint">Vídeo vertical de alta qualidade do restaurante.</p></div></div>
+      <div><label>Imagem grande</label><div class="imgfield"><img data-prev="restaurante.img" alt=""><div class="pick"><input type="file" accept="image/*" data-imgpath="restaurante.img"></div></div></div>
+      <div><label>Imagem pequena 1</label><div class="imgfield"><img data-prev="restaurante.img2" alt=""><div class="pick"><input type="file" accept="image/*" data-imgpath="restaurante.img2"></div></div></div>
+      <div><label>Imagem pequena 2</label><div class="imgfield"><img data-prev="restaurante.img3" alt=""><div class="pick"><input type="file" accept="image/*" data-imgpath="restaurante.img3"></div></div></div>
+    </div></div>
+    <div class="card"><h3>Testemunhos</h3><div id="testList"></div>
+      <button class="btn sea small" id="addTest" type="button">+ Adicionar testemunho</button></div>
+    <div class="card"><h3>Reserva e rodapé</h3><div class="grid">
+      <div class="grid two">
+        <div><label>Reserva — título (ex.: Reservar)</label><input data-path="reserva.title"></div>
+      </div>
+      <div><label>Reserva — texto</label><textarea data-path="reserva.text"></textarea></div>
+      <div><label>Rodapé — texto</label><input data-path="footer.text"></div>
+      <div><label>Rodapé — nota (check-in/out)</label><input data-path="footer.nota"></div>
+    </div></div>
+  </section>
+
+  <!-- QUARTOS -->
+  <section class="panel" id="p-quartos">
+    <h2>Quartos e preços</h2><p class="sub">Cada quarto em fotografia de ecrã inteiro: nome, preço por noite em MT, fotos e comodidades.</p>
+    <div id="suiteAdmin"></div>
+    <button class="btn sea" id="addSuite">+ Adicionar quarto</button>
+  </section>
+
+  <!-- EXPERIÊNCIAS -->
+  <section class="panel" id="p-exp">
+    <h2>Experiências</h2><p class="sub">A faixa de fotografias no site.</p>
+    <div id="expAdmin"></div>
+    <button class="btn sea" id="addExp">+ Adicionar experiência</button>
+  </section>
+
+  <!-- GALERIA -->
+  <section class="panel" id="p-galeria">
+    <h2>Galeria</h2><p class="sub">Fotos e legendas da grelha.</p>
+    <div id="galAdmin"></div>
+    <button class="btn sea" id="addGal">+ Adicionar foto</button>
+  </section>
+
+  <!-- RESERVAS -->
+  <section class="panel" id="p-reservas">
+    <h2>Reservas</h2><p class="sub">Pedidos feitos no site. Mude o estado e fale com o cliente.</p>
+    <div class="scroll-x"><div id="resList"></div></div>
+  </section>
+
+  <!-- CLIENTES -->
+  <section class="panel" id="p-clientes">
+    <h2>Clientes</h2><p class="sub">Juntados automaticamente das reservas.</p>
+    <div class="scroll-x"><div id="cliList"></div></div>
+  </section>
+
+  <!-- CHAT -->
+  <section class="panel" id="p-chat">
+    <h2>Chat do site</h2><p class="sub">Mensagens dos visitantes. Responda aqui — aparece no site.</p>
+    <div class="chatbox" id="chatBox"></div>
+    <form class="reply" id="chatReply">
+      <input id="chatReplyInput" placeholder="Responder ao visitante…" autocomplete="off">
+      <button class="btn" type="submit">Enviar</button>
+    </form>
+  </section>
+
+  <!-- PUBLICAR -->
+  <section class="panel" id="p-publicar">
+    <h2>Publicar</h2>
+    <p class="sub">«Guardar» aplica já neste navegador. Para valer para todos os visitantes, exporte o <b>data.js</b> e substitua o ficheiro no repositório do site.</p>
+    <div class="grid">
+      <button class="btn sea" id="exportBtn">Exportar data.js</button>
+      <div><label>Importar data.js guardado antes</label><input type="file" accept=".js,.json" id="importFile"></div>
+      <button class="btn danger" id="resetBtn">Repor tudo de fábrica</button>
+      <p class="hint">Repor apaga as alterações guardadas neste navegador (reservas e chat ficam).</p>
+    </div>
+  </section>
+</main>
+
+<div class="savebar">
+  <button class="btn" id="saveBtn">Guardar alterações</button>
+  <a class="btn ghost" href="index.html">Ver o site</a>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="imagens-1.js"></script><script src="imagens-2.js"></script><script src="imagens-3.js"></script><script src="imagens-4.js"></script><script src="imagens-5.js"></script><script src="imagens-6.js"></script><script src="imagens-7.js"></script><script src="imagens-8.js"></script><script src="imagens-9.js"></script><script src="imagens-10.js"></script><script src="imagens-11.js"></script><script src="imagens-12.js"></script><script src="data.js"></script>
+<script>
+var D = window.MARE_LOAD();
+var $ = function(id){ return document.getElementById(id); };
+var fmt = window.MARE_FMT;
+function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
+var toastT;
+function toast(m){ var t=$("toast"); t.textContent=m; t.classList.add("show"); clearTimeout(toastT); toastT=setTimeout(function(){t.classList.remove("show");},3200); }
+function getPath(o,p){ return p.split(".").reduce(function(a,k){return a?a[k]:undefined;},o); }
+function setPath(o,p,v){ var ks=p.split("."),last=ks.pop(); var t=ks.reduce(function(a,k){return a[k];},o); t[last]=v; }
+
+/* imagem por ficheiro -> dataURL comprimida (nunca por link) */
+function fileToDataURL(file,cb){
+  var rd=new FileReader();
+  if(file.type && file.type.indexOf("video")===0){ rd.onload=function(){ cb(rd.result); }; rd.readAsDataURL(file); return; }
+  rd.onload=function(){
+    var img=new Image();
+    img.onload=function(){
+      var max=1600, scale=Math.min(1,max/Math.max(img.width,img.height));
+      var c=document.createElement("canvas");
+      c.width=Math.round(img.width*scale); c.height=Math.round(img.height*scale);
+      c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+      cb(c.toDataURL("image/jpeg",0.88));
+    };
+    img.src=rd.result;
+  };
+  rd.readAsDataURL(file);
+}
+
+/* campos simples data-path */
+function bindSimple(){
+  document.querySelectorAll("[data-path]").forEach(function(inp){
+    inp.value = getPath(D,inp.dataset.path) ?? "";
+    inp.oninput = function(){
+      var v = inp.type==="number" ? Number(inp.value) : inp.value;
+      setPath(D,inp.dataset.path,v);
+      if(inp.dataset.path==="brand.logoText") $("admLogo").textContent=v||"MARÉ";
+    };
+  });
+  document.querySelectorAll("[data-prev]").forEach(function(img){
+    img.src = getPath(D,img.dataset.prev)||"";
+  });
+  document.querySelectorAll("[data-imgpath]").forEach(function(inp){
+    inp.onchange=function(){
+      if(!inp.files[0]) return;
+      fileToDataURL(inp.files[0],function(url){
+        setPath(D,inp.dataset.imgpath,url);
+        if(inp.dataset.imgpath==="hero.poster") D.hero.img=url;
+        var prev=document.querySelector('[data-prev="'+inp.dataset.imgpath+'"]');
+        if(prev) prev.src=url;
+        if(inp.dataset.imgpath==="brand.logoImg") $("logoPrev").src=url;
+        toast("Foto trocada. Carregue em Guardar.");
+      });
+    };
+  });
+  $("logoPrev").src = D.brand.logoImg || __I[11];
+  $("admLogo").textContent = D.brand.logoText || D.brand.name;
+}
+$("logoClear").onclick=function(){ D.brand.logoImg=""; $("logoPrev").src=__I[11]; toast("Logo só com texto. Carregue em Guardar."); };
+
+/* testemunhos */
+function renderTest(){
+  $("testList").innerHTML = D.testemunhos.map(function(t,i){
+    return '<div class="grid" style="margin-bottom:16px">'+
+      '<div><label>Nome</label><input data-test="'+i+'" data-k="nome" value="'+esc(t.nome)+'"></div>'+
+      '<div><label>Texto</label><textarea data-test="'+i+'" data-k="texto">'+esc(t.texto)+'</textarea></div>'+
+      '<div><label>Foto (opcional)</label><div class="imgfield">'+(t.img?'<img src="'+esc(t.img)+'" alt="">':'')+'<div class="pick"><input type="file" accept="image/*" data-testimg="'+i+'"></div></div></div>'+
+      '<div><button class="btn danger small" data-del-test="'+i+'">Apagar testemunho</button></div></div>';
+  }).join("");
+  document.querySelectorAll("[data-test]").forEach(function(inp){
+    inp.oninput=function(){ D.testemunhos[Number(inp.dataset.test)][inp.dataset.k]=inp.value; };
+  });
+  document.querySelectorAll("[data-del-test]").forEach(function(b){
+    b.onclick=function(){ if(confirm("Apagar este testemunho?")){ D.testemunhos.splice(Number(b.dataset.delTest),1); renderTest(); } };
+  });
+  document.querySelectorAll("[data-testimg]").forEach(function(inp){
+    inp.onchange=function(){ if(inp.files[0]) fileToDataURL(inp.files[0],function(u){ D.testemunhos[Number(inp.dataset.testimg)].img=u; renderTest(); toast("Foto trocada. Guardar para aplicar."); }); };
+  });
+}
+
+$("addTest").onclick=function(){
+  D.testemunhos.push({nome:"Nome",texto:"Texto do testemunho.",img:""});
+  renderTest(); toast("Testemunho adicionado. Edite e carregue em Guardar.");
+};
+
+/* quartos */
+function renderSuites(){
+  $("suiteAdmin").innerHTML = D.suites.map(function(s,i){
+    return '<div class="card"><h3>Capítulo '+esc(s.cap)+' · '+esc(s.name)+
+      '<button class="btn danger small" data-del-suite="'+i+'">Apagar</button></h3><div class="grid">'+
+      '<div class="grid two">'+
+      '<div><label>Nome</label><input data-s="'+i+'" data-k="name" value="'+esc(s.name)+'"></div>'+
+      '<div><label>Número do capítulo</label><input data-s="'+i+'" data-k="cap" value="'+esc(s.cap)+'"></div>'+
+      '<div><label>Preço por noite (MT)</label><input data-s="'+i+'" data-k="price" type="number" min="0" value="'+esc(s.price)+'"></div>'+
+      '<div><label>Hóspedes</label><input data-s="'+i+'" data-k="guests" type="number" min="1" value="'+esc(s.guests)+'"></div>'+
+      '<div><label>Tamanho</label><input data-s="'+i+'" data-k="size" value="'+esc(s.size)+'"></div></div>'+
+      '<div><label>Descrição curta</label><textarea data-s="'+i+'" data-k="desc">'+esc(s.desc)+'</textarea></div>'+
+      '<div><label>Comodidades (separadas por vírgula)</label><input data-s="'+i+'" data-k="amenities" value="'+esc((s.amenities||[]).join(", "))+'"></div>'+
+      '<div><label>Foto principal</label><div class="imgfield"><img src="'+esc(s.img)+'" alt=""><div class="pick"><input type="file" accept="image/*" data-simg="'+i+'"></div></div></div>'+
+      '<div><label>Fotos do detalhe (até 3, por ficheiro)</label><div class="grid">'+
+        [0,1,2].map(function(g){
+          var gv=(s.gallery||[])[g];
+          return '<div class="imgfield">'+(gv?'<img src="'+esc(gv)+'" alt="">':'<div style="width:96px;height:76px;background:var(--suave);flex:none"></div>')+'<div class="pick"><input type="file" accept="image/*" data-sgal="'+i+':'+g+'"></div></div>';
+        }).join("")+
+      '</div></div></div></div>';
+  }).join("");
+  document.querySelectorAll("[data-s]").forEach(function(inp){
+    inp.oninput=function(){
+      var s=D.suites[Number(inp.dataset.s)], k=inp.dataset.k;
+      if(k==="amenities") s.amenities=inp.value.split(",").map(function(x){return x.trim();}).filter(Boolean);
+      else if(k==="price"||k==="guests") s[k]=Number(inp.value);
+      else s[k]=inp.value;
+    };
+  });
+  document.querySelectorAll("[data-simg]").forEach(function(inp){
+    inp.onchange=function(){ if(inp.files[0]) fileToDataURL(inp.files[0],function(u){
+      var s=D.suites[Number(inp.dataset.simg)]; s.img=u;
+      if(!s.gallery||!s.gallery.length) s.gallery=[u]; else s.gallery[0]=u;
+      renderSuites(); toast("Foto trocada. Guardar para aplicar."); }); };
+  });
+  document.querySelectorAll("[data-sgal]").forEach(function(inp){
+    inp.onchange=function(){ if(inp.files[0]) fileToDataURL(inp.files[0],function(u){
+      var p=inp.dataset.sgal.split(":"), s=D.suites[Number(p[0])];
+      s.gallery=s.gallery||[]; s.gallery[Number(p[1])]=u;
+      renderSuites(); toast("Foto trocada. Guardar para aplicar."); }); };
+  });
+  document.querySelectorAll("[data-del-suite]").forEach(function(b){
+    b.onclick=function(){ if(confirm("Apagar este quarto?")){ D.suites.splice(Number(b.dataset.delSuite),1); renderSuites(); } };
+  });
+}
+$("addSuite").onclick=function(){
+  var n=D.suites.length+1;
+  D.suites.push({id:"s"+Date.now(),cap:("0"+n).slice(-2),name:"Nova villa",price:10000,guests:2,size:"60 m²",
+    desc:"Descrição curta da villa.",img:__I[6],
+    gallery:[__I[21]],amenities:["Vista mar","Pequeno-almoço incluído","Wi-Fi"]});
+  renderSuites(); toast("Quarto adicionado. Edite e carregue em Guardar.");
+};
+
+/* experiências */
+function renderExp(){
+  $("expAdmin").innerHTML = D.experiencias.map(function(e,i){
+    return '<div class="card"><h3>'+esc(e.name)+'<button class="btn danger small" data-del-exp="'+i+'">Apagar</button></h3><div class="grid">'+
+      '<div class="grid two">'+
+      '<div><label>Nome</label><input data-e="'+i+'" data-k="name" value="'+esc(e.name)+'"></div>'+
+      '<div><label>Preço (MT)</label><input data-e="'+i+'" data-k="price" type="number" min="0" value="'+esc(e.price)+'"></div>'+
+      '<div><label>Unidade</label><input data-e="'+i+'" data-k="unit" value="'+esc(e.unit)+'"></div></div>'+
+      '<div><label>Descrição</label><textarea data-e="'+i+'" data-k="desc">'+esc(e.desc)+'</textarea></div>'+
+      '<div><label>Foto</label><div class="imgfield"><img src="'+esc(e.img)+'" alt=""><div class="pick"><input type="file" accept="image/*" data-eimg="'+i+'"></div></div></div>'+
+      '</div></div>';
+  }).join("");
+  document.querySelectorAll("[data-e]").forEach(function(inp){
+    inp.oninput=function(){ var e=D.experiencias[Number(inp.dataset.e)]; e[inp.dataset.k]= inp.dataset.k==="price"?Number(inp.value):inp.value; };
+  });
+  document.querySelectorAll("[data-eimg]").forEach(function(inp){
+    inp.onchange=function(){ if(inp.files[0]) fileToDataURL(inp.files[0],function(u){ D.experiencias[Number(inp.dataset.eimg)].img=u; renderExp(); toast("Foto trocada. Guardar para aplicar."); }); };
+  });
+  document.querySelectorAll("[data-del-exp]").forEach(function(b){
+    b.onclick=function(){ if(confirm("Apagar esta experiência?")){ D.experiencias.splice(Number(b.dataset.delExp),1); renderExp(); } };
+  });
+}
+$("addExp").onclick=function(){
+  D.experiencias.push({id:"e"+Date.now(),name:"Nova experiência",price:1500,unit:"por pessoa",img:__I[2],desc:"Descrição curta."});
+  renderExp(); toast("Experiência adicionada. Edite e carregue em Guardar.");
+};
+
+/* galeria */
+function renderGal(){
+  $("galAdmin").innerHTML = D.galeria.map(function(g,i){
+    return '<div class="card"><h3>Foto '+(i+1)+'<button class="btn danger small" data-del-gal="'+i+'">Apagar</button></h3><div class="grid">'+
+      '<div class="imgfield"><img src="'+esc(g.img)+'" alt=""><div class="pick"><input type="file" accept="image/*" data-gimg="'+i+'"></div></div>'+
+      '<div><label>Legenda</label><input data-g="'+i+'" value="'+esc(g.legenda)+'"></div></div></div>';
+  }).join("");
+  document.querySelectorAll("[data-g]").forEach(function(inp){
+    inp.oninput=function(){ D.galeria[Number(inp.dataset.g)].legenda=inp.value; };
+  });
+  document.querySelectorAll("[data-gimg]").forEach(function(inp){
+    inp.onchange=function(){ if(inp.files[0]) fileToDataURL(inp.files[0],function(u){ D.galeria[Number(inp.dataset.gimg)].img=u; renderGal(); toast("Foto trocada. Guardar para aplicar."); }); };
+  });
+  document.querySelectorAll("[data-del-gal]").forEach(function(b){
+    b.onclick=function(){ if(confirm("Apagar esta foto?")){ D.galeria.splice(Number(b.dataset.delGal),1); renderGal(); } };
+  });
+}
+$("addGal").onclick=function(){
+  D.galeria.push({img:__I[14],legenda:"Nova foto"});
+  renderGal(); toast("Foto adicionada. Troque o ficheiro e carregue em Guardar.");
+};
+
+/* reservas + clientes */
+function loadReservas(){
+  var l=[]; try{ l=JSON.parse(localStorage.getItem("mare_reservas")||"[]"); }catch(e){}
+  if(!l.length){
+    l=[{id:"EX1",suite:"Suite Coral",entrada:"2027-01-10",saida:"2027-01-12",noites:2,hospedes:"2",
+        nome:"Cliente exemplo",telefone:"84 000 0000",total:27090,estado:"Pendente",criada:new Date().toISOString(),exemplo:true}];
+    localStorage.setItem("mare_reservas",JSON.stringify(l));
+  }
+  return l;
+}
+function saveReservas(l){ localStorage.setItem("mare_reservas",JSON.stringify(l)); }
+function renderReservas(){
+  var l=loadReservas();
+  if(!l.length){ $("resList").innerHTML='<p class="empty">Ainda sem reservas.</p>'; }
+  else $("resList").innerHTML='<table><tr><th>Cliente</th><th>Quarto / datas</th><th>Total</th><th>Estado</th><th></th></tr>'+
+    l.map(function(r,i){
+      var num=String(r.telefone||"").replace(/\D/g,""); if(num.length===9)num="258"+num;
+      return '<tr><td><b>'+esc(r.nome)+'</b><br>'+esc(r.telefone)+(r.exemplo?'<br><span class="pill pend">exemplo — apagar</span>':"")+'</td>'+
+      '<td>'+esc(r.suite)+'<br>'+esc(r.entrada)+' → '+esc(r.saida)+'<br>'+esc(r.noites)+' noites · '+esc(r.hospedes)+' hóspedes</td>'+
+      '<td><b>'+fmt(r.total)+'</b></td>'+
+      '<td><select data-estado="'+i+'">'+["Pendente","Confirmada","Cancelada","Concluída"].map(function(s){
+        return '<option '+(r.estado===s?"selected":"")+'>'+s+'</option>'; }).join("")+'</select></td>'+
+      '<td><a class="btn sea small" target="_blank" rel="noopener" href="https://wa.me/'+num+'?text='+encodeURIComponent("Olá "+r.nome+"! Sobre a sua reserva no "+D.brand.name+" ("+r.suite+", "+r.entrada+" a "+r.saida+").")+'">WhatsApp</a> '+
+      '<button class="btn danger small" data-del-res="'+i+'">Apagar</button></td></tr>';
+    }).join("")+"</table>";
+  document.querySelectorAll("[data-estado]").forEach(function(sel){
+    sel.onchange=function(){ var l2=loadReservas(); l2[Number(sel.dataset.estado)].estado=sel.value; saveReservas(l2); toast("Estado guardado: "+sel.value); renderClientes(); };
+  });
+  document.querySelectorAll("[data-del-res]").forEach(function(b){
+    b.onclick=function(){ if(confirm("Apagar esta reserva?")){ var l2=loadReservas(); l2.splice(Number(b.dataset.delRes),1); saveReservas(l2); renderReservas(); renderClientes(); } };
+  });
+}
+function renderClientes(){
+  var l=loadReservas(), map={};
+  l.forEach(function(r){
+    var k=(r.telefone||r.nome||"").trim();
+    if(!map[k]) map[k]={nome:r.nome,telefone:r.telefone,reservas:0,total:0,ultima:r.entrada};
+    map[k].reservas++; map[k].total+=Number(r.total||0);
+    if(r.entrada>map[k].ultima) map[k].ultima=r.entrada;
+  });
+  var cs=Object.values(map);
+  if(!cs.length){ $("cliList").innerHTML='<p class="empty">Ainda sem clientes.</p>'; return; }
+  $("cliList").innerHTML='<table><tr><th>Cliente</th><th>WhatsApp</th><th>Reservas</th><th>Total gasto</th><th>Última estadia</th></tr>'+
+    cs.map(function(c){ return '<tr><td><b>'+esc(c.nome)+'</b></td><td>'+esc(c.telefone)+'</td><td>'+c.reservas+'</td><td>'+fmt(c.total)+'</td><td>'+esc(c.ultima)+'</td></tr>'; }).join("")+"</table>";
+}
+
+/* chat */
+function loadChat(){ try{ return JSON.parse(localStorage.getItem("mare_chat")||"[]"); }catch(e){ return []; } }
+function renderChat(){
+  var l=loadChat();
+  if(!l.length){ $("chatBox").innerHTML='<p class="empty">Ainda sem mensagens. Quando um visitante escrever no site, aparece aqui.</p>'; return; }
+  $("chatBox").innerHTML=l.map(function(m){
+    var q=m.quando?new Date(m.quando).toLocaleString("pt-PT"):"";
+    return '<div class="msg '+esc(m.de)+'">'+esc(m.texto)+(q?'<small>'+esc(q)+'</small>':"")+'</div>';
+  }).join("");
+  $("chatBox").scrollTop=$("chatBox").scrollHeight;
+}
+$("chatReply").addEventListener("submit",function(e){
+  e.preventDefault();
+  var txt=$("chatReplyInput").value.trim(); if(!txt) return;
+  var l=loadChat(); l.push({de:"loja",texto:txt,quando:new Date().toISOString()});
+  localStorage.setItem("mare_chat",JSON.stringify(l));
+  $("chatReplyInput").value=""; renderChat(); toast("Resposta enviada para o chat do site.");
+});
+
+/* tabs */
+document.querySelectorAll("#tabs button").forEach(function(b){
+  b.onclick=function(){
+    document.querySelectorAll("#tabs button").forEach(function(x){x.classList.remove("on");});
+    document.querySelectorAll(".panel").forEach(function(x){x.classList.remove("on");});
+    b.classList.add("on"); $("p-"+b.dataset.tab).classList.add("on");
+    if(b.dataset.tab==="reservas") renderReservas();
+    if(b.dataset.tab==="clientes") renderClientes();
+    if(b.dataset.tab==="chat") renderChat();
+    window.scrollTo({top:0,behavior:"smooth"});
+  };
+});
+
+/* guardar / exportar / importar / repor */
+$("saveBtn").onclick=function(){
+  try{ window.MARE_SAVE(D); toast("Guardado! Abra o site para ver."); }
+  catch(e){ toast("Sem espaço no navegador — fotos muito grandes. Exporte o data.js."); }
+};
+$("exportBtn").onclick=function(){
+  var head="/* MARÉ — dados exportados do admin em "+new Date().toISOString()+" */\n";
+  var body=head+"window.MARE_DEFAULT = "+JSON.stringify(D,null,2)+";\n"+
+    "window.MARE_KEY='mare_data_v4';\n"+
+    "function mareDiff(v,def){if(JSON.stringify(v)===JSON.stringify(def))return undefined;if(v&&def&&typeof v==='object'&&typeof def==='object'){var out=Array.isArray(v)?{__arr:v.length}:{},any=false;Object.keys(v).forEach(function(k){var d=mareDiff(v[k],def[k]);if(d!==undefined){out[k]=d;any=true;}});if(Array.isArray(v)&&v.length!==(def.length||0))any=true;return any?out:undefined;}return v;}\n"+
+    "function mareApply(base,diff){if(diff===undefined)return base;if(diff&&typeof diff==='object'&&!Array.isArray(diff)&&('__arr' in diff||(base&&typeof base==='object'))){var out=('__arr' in diff)?(Array.isArray(base)?base.slice():[]):Object.assign({},base);if('__arr' in diff)out.length=diff.__arr;Object.keys(diff).forEach(function(k){if(k!=='__arr')out[k]=mareApply(out[k],diff[k]);});return out;}return diff;}\n"+
+    "window.MARE_LOAD=function(){var def=JSON.parse(JSON.stringify(window.MARE_DEFAULT));try{var raw=localStorage.getItem(window.MARE_KEY);if(raw){var d=JSON.parse(raw);if(d&&typeof d==='object')return mareApply(def,d);}}catch(e){}return def;};\n"+
+    "window.MARE_SAVE=function(d){localStorage.setItem(window.MARE_KEY,JSON.stringify(mareDiff(d,window.MARE_DEFAULT)||{}));};\n"+
+    "window.MARE_FMT=function(v){return String(Math.round(Number(v||0))).replace(/\\B(?=(\\d{3})+(?!\\d))/g,'.')+' MT';};\n";
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([body],{type:"text/javascript"}));
+  a.download="data.js"; a.click(); URL.revokeObjectURL(a.href);
+  toast("data.js exportado. Substitua o ficheiro no repositório.");
+};
+$("importFile").onchange=function(){
+  var f=this.files[0]; if(!f) return;
+  var rd=new FileReader();
+  rd.onload=function(){
+    try{
+      var txt=String(rd.result);
+      var m=txt.match(/window\.MARE_DEFAULT\s*=\s*(\{[\s\S]*?\});\s*\nwindow\.MARE_LOAD/) || txt.match(/(\{[\s\S]*\})/);
+      var obj=JSON.parse(m[1]);
+      if(!obj.brand) throw new Error("formato");
+      D=obj; window.MARE_SAVE(D);
+      init(); toast("Importado e guardado.");
+    }catch(e){ toast("Ficheiro não reconhecido. Use o data.js exportado aqui."); }
+  };
+  rd.readAsText(f);
+};
+$("resetBtn").onclick=function(){
+  if(!confirm("Repor textos, preços e fotos de fábrica?")) return;
+  localStorage.removeItem(window.MARE_KEY);
+  D=JSON.parse(JSON.stringify(window.MARE_DEFAULT));
+  init(); toast("Reposto de fábrica.");
+};
+
+function init(){ bindSimple(); renderTest(); renderSuites(); renderExp(); renderGal(); renderReservas(); renderClientes(); renderChat(); }
+init();
+/* prova: admin.html?prova=reservas abre a tab */
+var prova=new URLSearchParams(location.search).get("prova");
+if(prova){ var b=document.querySelector('[data-tab="'+prova+'"]'); if(b) b.click(); }
+</script>
+
+<!-- login do admin: regra única dos 10 sites — senha inicial admin123, editável no admin -->
+<div id="loginGate" style="position:fixed;inset:0;z-index:99;background:#ffffff;color:#0b211a;display:flex;align-items:center;justify-content:center;padding:24px;font-family:inherit">
+ <form id="loginForm" style="width:100%;max-width:340px">
+  <p style="font-size:11px;letter-spacing:.3em;text-transform:uppercase;opacity:.7">MARÉ — admin</p>
+  <h2 style="border:0;padding:0;margin:10px 0 6px;font-size:26px">Entrar</h2>
+  <p style="font-size:14px;line-height:1.6;opacity:.8">Senha inicial: admin123. Pode mudá-la dentro do admin.</p>
+  <label>Senha</label>
+  <input id="loginPass" type="password" autocomplete="current-password" required style="width:100%;padding:14px;font-size:16px;margin-top:6px;background:transparent;color:#0b211a;border:1px solid #0b211a">
+  <p id="loginErro" style="color:#c0392b;font-size:14px;min-height:20px;margin-top:10px"></p>
+  <button type="submit" style="width:100%;background:#07402f;color:#fff;border:1px solid #07402f;padding:15px;font-size:12px;letter-spacing:.2em;text-transform:uppercase;cursor:pointer">Entrar</button>
+  <p style="margin-top:18px"><a href="index.html" style="font-size:13px;color:#0b211a">← ver o site</a></p>
+ </form>
+</div>
+<script>
+(function(){
+ const SK='mare_admin',gate=document.getElementById('loginGate');
+ window.adminSair=function(){sessionStorage.removeItem(SK);location.reload();};
+ // campo editável da senha, no fim do admin
+ const card=document.createElement('div');
+ card.innerHTML='<h2 style="font-size:22px;margin:28px 0 8px">Acesso ao admin</h2><label>Senha do admin</label><input id="novaSenhaAdmin" type="password" autocomplete="new-password" style="width:100%;padding:14px;font-size:16px;margin:6px 0"><button type="button" id="guardarSenhaAdmin" style="padding:13px 22px;cursor:pointer">Guardar senha</button> <button type="button" onclick="adminSair()" style="padding:13px 22px;cursor:pointer">Sair</button><p id="senhaAdminOk" style="font-size:14px;margin-top:8px"></p>';
+ document.body.appendChild(card);
+ document.getElementById('guardarSenhaAdmin').onclick=function(){
+  const v=document.getElementById('novaSenhaAdmin').value.trim();
+  if(v.length<4){document.getElementById('senhaAdminOk').textContent='Senha demasiado curta (mínimo 4).';return}
+  D.adminPass=v; try{window.MARE_SAVE(D)}catch(e){}
+  document.getElementById('novaSenhaAdmin').value='';
+  document.getElementById('senhaAdminOk').textContent='Senha guardada. Use-a na próxima entrada.';};
+ if(sessionStorage.getItem(SK)==='1'){gate.remove();return}
+ document.body.style.overflow='hidden';
+ document.getElementById('loginForm').onsubmit=function(e){e.preventDefault();
+  if(document.getElementById('loginPass').value===((typeof D!=='undefined'&&D.adminPass)||'admin123')){sessionStorage.setItem(SK,'1');gate.remove();document.body.style.overflow='';}
+  else{document.getElementById('loginErro').textContent='Senha errada. Tente outra vez.';document.getElementById('loginPass').select();}};
+})();
+</script>
+</body>
+</html>
